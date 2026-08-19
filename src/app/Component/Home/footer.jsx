@@ -156,6 +156,9 @@ export default function Footer() {
           <Link href="/privacy" className="hover:text-sky-700">
             Privacy Policy
           </Link>
+          <Link href="/refund" className="hover:text-sky-700">
+            Refund Policy
+          </Link>
           <Link href="/contact" className="hover:text-sky-700">
             Contact
           </Link>

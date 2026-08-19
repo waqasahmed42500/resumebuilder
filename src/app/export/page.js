@@ -32,6 +32,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useResume } from '../context/ResumeContext';
 
+import { initializePaddle } from '@paddle/paddle-js';
+
 export default function ExportPage() {
   return (
     <Suspense fallback={<ExportLoading />}>
@@ -53,7 +55,21 @@ function ExportContent() {
   const { themeFont, resumeData } = useResume();
   const [copied, setCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [paddle, setPaddle] = useState(null);
   const previewRef = useRef(null);
+
+  React.useEffect(() => {
+    initializePaddle({
+      environment: 'production',
+      token: 'live_f15fb6a506b3bf03b249d8b6796'
+    }).then(
+      (paddleInstance) => {
+        if (paddleInstance) {
+          setPaddle(paddleInstance);
+        }
+      }
+    );
+  }, []);
 
   const buildPlainTextResume = () => {
     const contact = resumeData.contact || {};
@@ -219,6 +235,29 @@ function ExportContent() {
       setIsDownloading(false);
     }
   };
+
+  const handlePaddleCheckout = () => {
+    if (!paddle) {
+      window.alert('Payment gateway is still loading, please wait a second and try again.');
+      return;
+    }
+
+    paddle.Checkout.open({
+      items: [
+        {
+          priceId: 'pri_01kz4m83g0z3qxxg3n74dssn8r',
+          quantity: 1,
+        },
+      ],
+      settings: {
+        displayMode: "overlay",
+        theme: "light",
+        successCallback: (data) => {
+          handleDownloadPdf();
+        },
+      },
+    });
+  };
   
   return (
     <>
@@ -243,12 +282,12 @@ function ExportContent() {
               <span>{copied ? 'Copied!' : 'Copy link'}</span>
             </button>
             <button
-              onClick={handleDownloadPdf}
-              disabled={isDownloading}
+              onClick={handlePaddleCheckout}
+              disabled={isDownloading || !paddle}
               className="flex items-center gap-2 rounded-2xl bg-emerald-700 px-6 py-2.5 font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <span className="text-lg"><FaFilePdf /></span>
-              <span>{isDownloading ? 'Preparing PDF...' : 'Download PDF'}</span>
+              <span>{isDownloading ? 'Preparing PDF...' : 'Pay & Download ($4.99)'}</span>
             </button>
           </div>
         </div>
@@ -296,7 +335,8 @@ function ExportContent() {
 
           <div className="order-1 min-w-0 md:col-span-8 xl:col-span-9 xl:order-2">
             <div className="overflow-x-auto rounded-[18px] border border-slate-200 bg-slate-50/80 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-sm p-2">
-              <div ref={previewRef} className="mx-auto flex min-w-[280px] max-w-[920px] items-center justify-center overflow-hidden">
+              <div ref={previewRef} className="mx-auto flex min-w-[280px] max-w-[920px] items-center justify-center overflow-hidden relative">
+                <div className="anti-screenshot-watermark"></div>
                 <SelectedResume
                   data={resumeData}
                   readOnly={true}
