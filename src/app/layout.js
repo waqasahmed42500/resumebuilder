@@ -175,6 +175,11 @@ export default function RootLayout({ children }) {
           async
           data-cfasync="false"
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(s){s.dataset.zone='12452855',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`,
+          }}
+        />
         <JsonLd data={globalSchema} />
         {/* SEO/CWV: Preconnect to the remote image origin used above the fold to improve LCP. */}
         <link
