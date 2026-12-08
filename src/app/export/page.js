@@ -32,7 +32,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useResume } from '../context/ResumeContext';
 
-import { initializePaddle } from '@paddle/paddle-js';
+// import { initializePaddle } from '@paddle/paddle-js';
 
 export default function ExportPage() {
   return (
@@ -55,9 +55,11 @@ function ExportContent() {
   const { themeFont, resumeData } = useResume();
   const [copied, setCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [paddle, setPaddle] = useState(null);
+  const [showAdPopup, setShowAdPopup] = useState(false);
+  // const [paddle, setPaddle] = useState(null);
   const previewRef = useRef(null);
 
+  /* Paddle payment initialization removed (commented out)
   React.useEffect(() => {
     initializePaddle({
       environment: 'production',
@@ -80,6 +82,7 @@ function ExportContent() {
       console.error("Failed to initialize Paddle:", err);
     });
   }, []);
+  */
 
   const buildPlainTextResume = () => {
     const contact = resumeData.contact || {};
@@ -246,6 +249,7 @@ function ExportContent() {
     }
   };
 
+  /* Paddle checkout removed (commented out)
   const handlePaddleCheckout = () => {
     if (!paddle) {
       window.alert('Payment gateway is still loading, please wait a second and try again.');
@@ -267,6 +271,12 @@ function ExportContent() {
         },
       },
     });
+  };
+  */
+
+  const handleDownloadWithAd = () => {
+    setShowAdPopup(true);
+    handleDownloadPdf();
   };
   
   return (
@@ -292,12 +302,12 @@ function ExportContent() {
               <span>{copied ? 'Copied!' : 'Copy link'}</span>
             </button>
             <button
-              onClick={handlePaddleCheckout}
-              disabled={isDownloading || !paddle}
+              onClick={handleDownloadWithAd}
+              disabled={isDownloading}
               className="flex items-center gap-2 rounded-2xl bg-emerald-700 px-6 py-2.5 font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <span className="text-lg"><FaFilePdf /></span>
-              <span>{isDownloading ? 'Preparing PDF...' : 'Pay & Download ($4.99)'}</span>
+              <span>{isDownloading ? 'Preparing PDF...' : 'Download PDF'}</span>
             </button>
           </div>
         </div>
@@ -335,9 +345,11 @@ function ExportContent() {
               <div className="relative z-10">
                 <h4 className="text-lg font-bold">Pro Tip</h4>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
-                  Resumes with professional headshots receive 14% more views. Consider our AI Portrait tool.
+                  Resumes with professional headshots receive 14% more views. Review your layout before applying.
                 </p>
+                {/* Payment CTA removed
                 <button className="mt-4 w-full rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-slate-100">Upgrade to Pro</button>
+                */}
               </div>
               <div className="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-400/30 blur-3xl" />
             </section>
@@ -345,8 +357,7 @@ function ExportContent() {
 
           <div className="order-1 min-w-0 md:col-span-8 xl:col-span-9 xl:order-2">
             <div className="overflow-x-auto rounded-[18px] border border-slate-200 bg-slate-50/80 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-sm p-2">
-              <div ref={previewRef} className="mx-auto flex min-w-[280px] max-w-[920px] items-center justify-center overflow-hidden relative">
-                <div className="anti-screenshot-watermark"></div>
+              <div ref={previewRef} className="mx-auto flex min-w-[280px] max-w-[920px] items-center justify-center overflow-hidden">
                 <SelectedResume
                   data={resumeData}
                   readOnly={true}
@@ -359,6 +370,66 @@ function ExportContent() {
           </div>
         </div>
       </main>
+
+      {showAdPopup && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="download-ad-modal-title"
+        >
+          <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setShowAdPopup(false)}
+              aria-label="Close popup"
+              className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <IoClose className="text-xl" />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                <FaCheckCircle className="text-xl" />
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  Free Resume Download
+                </p>
+                <h2 id="download-ad-modal-title" className="text-lg font-extrabold text-slate-900">
+                  {isDownloading ? 'Preparing Your PDF...' : 'Your PDF Is Ready!'}
+                </h2>
+              </div>
+            </div>
+
+            <p className="mt-3 text-sm text-slate-600">
+              {isDownloading
+                ? 'Your resume PDF is being generated and will download automatically in a moment.'
+                : 'Your resume PDF download has started. Thank you for using Resuvix for free!'}
+            </p>
+
+            <div
+              id="monetag-download-ad-slot"
+              className="mt-4 flex min-h-[120px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center"
+            >
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                Sponsored
+              </span>
+              <p className="mt-1 text-xs text-slate-500">
+                Free downloads are supported by ads.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAdPopup(false)}
+              className="mt-5 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
+            >
+              {isDownloading ? 'Downloading...' : 'Close'}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="fixed bottom-6 left-1/2 z-[100] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-3 rounded-full border border-emerald-200 bg-slate-900 px-4 py-3 shadow-2xl sm:bottom-8 sm:px-6">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15">

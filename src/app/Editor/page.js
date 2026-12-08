@@ -789,7 +789,7 @@ function EditorContent() {
                     }}
                   >
                     <div ref={previewRef} className="resume-preview-document bg-white relative">
-                      <div className="anti-screenshot-watermark"></div>
+
                       <SelectedResume
                         data={resumeData}
                         theme={{ accent: themeAccent, fontFamily: themeFont }}
