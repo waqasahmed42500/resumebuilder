@@ -61,14 +61,24 @@ function ExportContent() {
   React.useEffect(() => {
     initializePaddle({
       environment: 'production',
-      token: 'live_f15fb6a506b3bf03b249d8b6796'
+      token: 'live_f15fb6a506b3bf03b249d8b6796',
+      eventCallback: function(event) {
+        // Detailed logging for debugging on the live site
+        console.log("Paddle Event:", event.name, event);
+        if (event.name === 'checkout.error' || event.name === 'checkout.failed') {
+          console.error("Paddle Checkout Error Details:", event);
+          window.alert(`Payment Gateway Error: ${event.data?.error || 'Please check the console for details.'}`);
+        }
+      }
     }).then(
       (paddleInstance) => {
         if (paddleInstance) {
           setPaddle(paddleInstance);
         }
       }
-    );
+    ).catch((err) => {
+      console.error("Failed to initialize Paddle:", err);
+    });
   }, []);
 
   const buildPlainTextResume = () => {
