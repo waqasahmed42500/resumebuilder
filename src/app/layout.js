@@ -170,12 +170,6 @@ export default function RootLayout({ children }) {
     >
       <head>
         <script
-          src="https://quge5.com/88/tag.min.js"
-          data-zone="322272"
-          async
-          data-cfasync="false"
-        />
-        <script
           dangerouslySetInnerHTML={{
             __html: `(function(s){s.dataset.zone='12452855',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))`,
           }}
